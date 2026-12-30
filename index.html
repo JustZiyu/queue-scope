@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#161c2c">
+  <meta name="theme-color" content="#202020">
   <title>QueueScope · CPU 调度模拟器</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -15,10 +15,6 @@
     <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.5 12.2 12 13 12 14m0 3v.1"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></symbol>
-    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
-    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 6h6m-2 5h9M6 16h3" stroke-width="2.4"/></symbol>
-    <symbol id="list" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M9 10v9M4 14.5h16"/></symbol>
-    <symbol id="compare" viewBox="0 0 24 24"><path d="M4 4v16m4-3h9M8 12h13M8 7h6" stroke-width="2.4"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -41,7 +37,7 @@
     <div class="workspace">
       <section class="card config">
         <div class="heading">
-          <h2><svg><use href="#settings"/></svg>进程配置</h2>
+          <h2>进程配置</h2>
           <button id="restore" class="text-btn" title="恢复当前示例的初始配置"><svg><use href="#reset"/></svg>重置</button>
         </div>
         <div class="select-box scenario">
@@ -66,7 +62,7 @@
       <div class="overview">
         <section class="timeline">
           <div class="heading">
-            <h2><svg><use href="#chart"/></svg>执行时间线</h2>
+            <h2>执行时间线</h2>
             <div class="switch" id="policy" role="group" aria-label="调度算法"></div>
           </div>
           <p id="description"></p>
@@ -104,7 +100,7 @@
     <div class="results">
       <section class="card details">
         <div class="heading">
-          <h2><svg><use href="#list"/></svg>进程明细</h2>
+          <h2>进程明细</h2>
           <span id="current"></span>
         </div>
         <div class="scrollable">
@@ -116,7 +112,7 @@
       </section>
       <section class="card compare">
         <div class="heading">
-          <h2><svg><use href="#compare"/></svg>算法对比</h2>
+          <h2>算法对比</h2>
           <div class="select-box">
             <select id="metric" aria-label="对比指标">
               <option value="waiting">平均等待时间</option>

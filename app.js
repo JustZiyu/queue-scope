@@ -3,7 +3,7 @@
 const { simulate, inspect, policies } = window.QueueScope;
 const $ = id => document.getElementById(id);
 const algorithms = Object.keys(policies);
-const colors = ["#9f97ff", "#59dcc5", "#ffba6b", "#f38db0", "#6fc3ff", "#d0e879", "#f48e78", "#d6a5ff"];
+const colors = ["#ffc64f", "#82baff", "#ff7864", "#c5dcff", "#ff9752", "#f1a8bc", "#6790f7", "#d5d4ce"];
 const examples = [
   { title: "短作业抢占", jobs: [[0, 9], [2, 5], [3, 2], [6, 4], [12, 3], [15, 2]], algorithm: "SRTF", quantum: 2 },
   { title: "长作业阻塞", jobs: [[0, 15], [1, 3], [1, 2], [2, 1], [3, 3]], algorithm: "FCFS", quantum: 3 },
@@ -168,6 +168,7 @@ function showTime(value) {
   const { running, ready, done } = inspect(result, time);
   $("now").textContent = time;
   $("seek").value = time;
+  $("seek").style.setProperty("--progress", 100 * time / result.duration + "%");
   $("running").textContent = running || (time === result.duration ? "结束" : "空闲");
   $("running").style.setProperty("--marker", running ? color(running) : "#ffffff");
   $("ready").textContent = ready.length;
