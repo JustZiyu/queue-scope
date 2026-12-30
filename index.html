@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161c2c">
+  <title>QueueScope · CPU 调度模拟器</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="scheduler.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.5 12.2 12 13 12 14m0 3v.1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 6h6m-2 5h9M6 16h3" stroke-width="2.4"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M9 10v9M4 14.5h16"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M4 4v16m4-3h9M8 12h13M8 7h6" stroke-width="2.4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14" fill="currentColor"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M19 5 9 12l10 7ZM5 5v14" fill="currentColor"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap topbar">
+      <h1><img src="logo.svg" alt="" width="34" height="34">QueueScope<span>CPU 调度模拟器</span></h1>
+      <button id="guide" class="button" aria-label="使用说明"><svg><use href="#help"/></svg><span>使用说明</span></button>
+      <button id="export" class="button primary"><svg><use href="#download"/></svg>导出 CSV</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="workspace">
+      <section class="card config">
+        <div class="heading">
+          <h2><svg><use href="#settings"/></svg>进程配置</h2>
+          <button id="restore" class="text-btn" title="恢复当前示例的初始配置"><svg><use href="#reset"/></svg>重置</button>
+        </div>
+        <div class="select-box scenario">
+          <label for="scenario">示例</label>
+          <select id="scenario"></select>
+          <svg><use href="#down"/></svg>
+        </div>
+        <div class="fields captions"><span>进程</span><span>到达时间</span><span>运行时间</span></div>
+        <div id="processes"></div>
+        <button id="add"><svg><use href="#plus"/></svg><span>添加进程</span></button>
+        <div class="quantum">
+          <label for="quantum">时间片大小<small>仅用于 RR 算法</small></label>
+          <div class="stepper">
+            <button id="decrease" aria-label="减小时间片"><svg><use href="#minus"/></svg></button>
+            <input id="quantum" type="number" inputmode="numeric" min="1" max="99" required>
+            <button id="increase" aria-label="增大时间片"><svg><use href="#plus"/></svg></button>
+          </div>
+        </div>
+        <div id="error" role="alert" hidden></div>
+      </section>
+
+      <div class="overview">
+        <section class="timeline">
+          <div class="heading">
+            <h2><svg><use href="#chart"/></svg>执行时间线</h2>
+            <div class="switch" id="policy" role="group" aria-label="调度算法"></div>
+          </div>
+          <p id="description"></p>
+          <div class="chart">
+            <div id="labels"></div>
+            <div id="viewport" role="region" aria-label="甘特图。点击任意时间点定位，也可用下方滑块逐步查看。">
+              <div id="tracks"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <div class="player">
+              <button id="toggle" aria-label="播放"><svg><use href="#play"/></svg></button>
+              <button id="previous" aria-label="后退一个时间单位" title="后退一个时间单位"><svg><use href="#prev"/></svg></button>
+              <button id="forward" aria-label="前进一个时间单位" title="前进一个时间单位"><svg><use href="#next"/></svg></button>
+              <span class="time"><b id="now"></b> / <span id="duration"></span></span>
+              <input id="seek" type="range" min="0" aria-label="当前时间">
+            </div>
+            <div class="snapshot">
+              <span>CPU <b id="running"></b></span>
+              <span>就绪 <b id="ready"></b></span>
+              <span>完成 <b id="done"></b></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card metrics" aria-label="完整调度结果">
+          <div><span>平均等待时间</span><strong id="waiting"></strong></div>
+          <div><span>平均周转时间</span><strong id="turnaround"></strong></div>
+          <div><span>平均响应时间</span><strong id="response"></strong></div>
+          <div><span>CPU 利用率</span><strong id="utilization"></strong></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="results">
+      <section class="card details">
+        <div class="heading">
+          <h2><svg><use href="#list"/></svg>进程明细</h2>
+          <span id="current"></span>
+        </div>
+        <div class="scrollable">
+          <table aria-label="各进程完成后的指标">
+            <thead><tr><th>进程</th><th>到达</th><th>运行</th><th>首次执行</th><th>完成</th><th>周转</th><th>等待</th><th>响应</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card compare">
+        <div class="heading">
+          <h2><svg><use href="#compare"/></svg>算法对比</h2>
+          <div class="select-box">
+            <select id="metric" aria-label="对比指标">
+              <option value="waiting">平均等待时间</option>
+              <option value="turnaround">平均周转时间</option>
+              <option value="response">平均响应时间</option>
+            </select>
+            <svg><use href="#down"/></svg>
+          </div>
+        </div>
+        <div id="bars"></div>
+        <p id="conclusion"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="manual" aria-labelledby="manual-title">
+    <div class="heading">
+      <h2 id="manual-title">如何使用 QueueScope</h2>
+      <form method="dialog"><button class="icon" aria-label="关闭"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <p>选择示例或编辑进程。修改到达、运行时间后，四种算法会立即重新计算。所有时间采用同一抽象单位，输入范围为 0 至 99，运行时间和时间片至少为 1。</p>
+    <h3>阅读甘特图</h3>
+    <p>每行对应一个进程，色块上的数字为这段执行的时长。斜纹表示 CPU 空闲。点击时间线、拖动滑块或逐步播放，查看该时刻的状态。指针停在“就绪”人数上可以查看进程名。统计区和 CSV 始终显示完整调度的结果。</p>
+    <h3>调度约定</h3>
+    <p>单核、无 I/O、无切换开销。FCFS 和 SJF 不抢占。SRTF 在新任务到达时重新比较剩余时间。等长时先到先执行，到达时间也相同则按列表顺序。RR 在时间片边界先加入新到达的进程，再将未完成的进程放回队尾。</p>
+    <h3>指标计算</h3>
+    <ul>
+      <li>周转时间 = 完成时刻 − 到达时刻</li>
+      <li>等待时间 = 周转时间 − 运行时间</li>
+      <li>响应时间 = 首次执行时刻 − 到达时刻</li>
+      <li>CPU 利用率 = 总运行时间 ÷ 从 0 开始的总时长</li>
+    </ul>
+  </dialog>
+  <noscript>需要在浏览器中启用 JavaScript 才能运行模拟器。</noscript>
+</body>
+</html>
